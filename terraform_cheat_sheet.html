@@ -1,0 +1,1753 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terraform Cheat Sheet</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0b0f1a;
+    --bg-elevated: #121829;
+    --bg-card: rgba(22, 30, 52, 0.72);
+    --bg-code: #0d1220;
+    --border: rgba(148, 163, 184, 0.12);
+    --border-strong: rgba(148, 163, 184, 0.22);
+    --text: #e8edf7;
+    --text-muted: #94a3b8;
+    --text-faint: #64748b;
+    --accent: #8b5cf6;
+    --accent-2: #22d3ee;
+    --accent-glow: rgba(139, 92, 246, 0.35);
+    --success: #34d399;
+    --warning: #fbbf24;
+    --danger: #f87171;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 12px 48px rgba(0, 0, 0, 0.45);
+    --font: 'DM Sans', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --sidebar-w: 220px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.65;
+    min-height: 100vh;
+    max-width: 100%;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(139, 92, 246, 0.18), transparent 50%),
+      radial-gradient(ellipse 60% 40% at 90% 10%, rgba(34, 211, 238, 0.1), transparent 45%),
+      radial-gradient(ellipse 50% 30% at 50% 100%, rgba(99, 102, 241, 0.08), transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    display: grid;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 1.5rem;
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+    padding: 1rem 0;
+  }
+
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+
+  .sidebar-brand {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 1rem;
+    padding-left: 0.75rem;
+  }
+
+  .nav-link {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border-left: 2px solid transparent;
+    transition: color 0.15s, background 0.15s, border-color 0.15s;
+  }
+
+  .nav-link:hover {
+    color: var(--text);
+    background: rgba(139, 92, 246, 0.1);
+    border-left-color: var(--accent);
+  }
+
+  .main,
+  .sheet-wrapper,
+  .section,
+  .card {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .sheet-wrapper {
+    overflow-wrap: break-word;
+  }
+
+  .hero {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+    padding: 2rem 2rem 1.75rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(12px);
+  }
+
+  .hero-left h1 {
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  .hero-left h1 span {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-left p {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    padding-top: 0.25rem;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+    border: 1px solid transparent;
+  }
+  .badge-purple { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.35); }
+  .badge-teal   { background: rgba(52, 211, 153, 0.15); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.3); }
+  .badge-amber  { background: rgba(251, 191, 36, 0.15); color: #fcd34d; border-color: rgba(251, 191, 36, 0.3); }
+  .badge-blue   { background: rgba(34, 211, 238, 0.12); color: #67e8f9; border-color: rgba(34, 211, 238, 0.28); }
+
+  .toc {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2.5rem;
+    backdrop-filter: blur(8px);
+  }
+
+  .toc-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 0.75rem;
+  }
+
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0.35rem 1rem;
+  }
+
+  .toc-item {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent-2);
+    padding: 0.35rem 0;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: color 0.15s;
+  }
+
+  .toc-item:hover { color: #a5f3fc; }
+
+  .toc-item::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  .section {
+    margin-bottom: 3rem;
+    scroll-margin-top: 1.5rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(139, 92, 246, 0.15);
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    min-width: 2rem;
+    text-align: center;
+  }
+
+  .section-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .section-badge {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+  }
+  .sb-beginner { background: rgba(52, 211, 153, 0.15); color: var(--success); }
+  .sb-intermediate { background: rgba(251, 191, 36, 0.15); color: var(--warning); }
+  .sb-advanced { background: rgba(248, 113, 113, 0.15); color: var(--danger); }
+
+  .cards-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .cards-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.35rem;
+    backdrop-filter: blur(8px);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    overflow: hidden;
+  }
+
+  .table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0.25rem 0;
+  }
+
+  .card:hover {
+    border-color: var(--border-strong);
+    box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.08);
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .card-title::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 3px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    flex-shrink: 0;
+  }
+
+  .card-title i { display: none; }
+
+  pre, code { font-family: var(--mono); }
+
+  pre {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.1rem;
+    font-size: 11.5px;
+    line-height: 1.7;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: pre;
+    margin: 0.5rem 0;
+    color: #cbd5e1;
+  }
+
+  code {
+    font-size: 0.85em;
+    background: rgba(139, 92, 246, 0.12);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    padding: 0.1em 0.4em;
+    border-radius: 5px;
+    color: #e2e8f0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .tip-box code,
+  .warn-box code,
+  .danger-box code,
+  ul.bullets code {
+    white-space: normal;
+  }
+
+  .kw  { color: #c4b5fd; font-weight: 600; }
+  .str { color: #6ee7b7; }
+  .cmt { color: var(--text-faint); font-style: italic; }
+  .fn  { color: #fcd34d; }
+  .var-col { color: #f9a8d4; }
+  .dep { color: var(--warning); }
+
+  ul.bullets {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  ul.bullets li {
+    padding: 0.35rem 0 0.35rem 1.25rem;
+    position: relative;
+    font-size: 13.5px;
+    color: var(--text);
+  }
+
+  ul.bullets li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  ul.bullets li strong {
+    font-weight: 600;
+  }
+
+  .cmd-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  .cmd-table th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cmd-table td {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--text-muted);
+  }
+
+  .cmd-table tr:last-child td { border-bottom: none; }
+
+  .cmd-table td:first-child {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #a5b4fc;
+    white-space: nowrap;
+    width: 42%;
+  }
+
+  .cmd-table tr:hover td {
+    background: rgba(139, 92, 246, 0.06);
+  }
+
+  .tip-box {
+    border-left: 3px solid var(--accent);
+    background: rgba(139, 92, 246, 0.1);
+    padding: 0.75rem 1rem;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    margin: 0.75rem 0;
+    font-size: 13px;
+    color: #c4b5fd;
+  }
+
+  .tip-box strong { font-weight: 700; color: #e9d5ff; }
+
+  .warn-box {
+    border-left: 3px solid var(--warning);
+    background: rgba(251, 191, 36, 0.08);
+    padding: 0.75rem 1rem;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    margin: 0.75rem 0;
+    font-size: 13px;
+    color: #fde68a;
+  }
+
+  .warn-box strong { font-weight: 700; color: #fcd34d; }
+
+  .danger-box {
+    border-left: 3px solid var(--danger);
+    background: rgba(248, 113, 113, 0.08);
+    padding: 0.75rem 1rem;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    margin: 0.75rem 0;
+    font-size: 13px;
+    color: #fecaca;
+  }
+
+  .danger-box strong { font-weight: 700; color: #fca5a5; }
+
+  .subsection-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 1rem 0 0.5rem;
+  }
+
+  .inline-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1.5rem 0;
+  }
+
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-faint);
+    padding-top: 2rem;
+    margin-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .footer a { color: var(--accent-2); text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+
+  .flow-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 1rem 0;
+    padding: 1rem;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+
+  .flow-step {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    font-family: var(--mono);
+    border: 1px solid transparent;
+  }
+  .flow-step.init   { background: rgba(52, 211, 153, 0.15); color: var(--success); border-color: rgba(52, 211, 153, 0.3); }
+  .flow-step.plan   { background: rgba(34, 211, 238, 0.12); color: var(--accent-2); border-color: rgba(34, 211, 238, 0.28); }
+  .flow-step.apply  { background: rgba(139, 92, 246, 0.15); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.35); }
+  .flow-step.dest   { background: rgba(248, 113, 113, 0.12); color: var(--danger); border-color: rgba(248, 113, 113, 0.3); }
+  .flow-step.state  { background: rgba(251, 191, 36, 0.12); color: var(--warning); border-color: rgba(251, 191, 36, 0.28); }
+
+  .flow-arrow { color: var(--text-faint); font-size: 13px; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; padding: 1.25rem 1rem 3rem; }
+    .sidebar { display: none; }
+    .cards-2,
+    .cards-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .page { padding: 1rem 0.75rem 2.5rem; }
+    .cards-2,
+    .cards-3,
+    .inline-grid {
+      grid-template-columns: 1fr;
+    }
+    .card { padding: 1rem; }
+    .hero {
+      flex-direction: column;
+      padding: 1.25rem;
+    }
+    .hero-badges { justify-content: flex-start; }
+    .toc {
+      padding: 1rem;
+    }
+    .toc-grid { grid-template-columns: 1fr; }
+    .section-header { gap: 0.5rem; }
+    .section-badge {
+      margin-left: 0;
+      order: 3;
+      width: 100%;
+    }
+    .section-title {
+      font-size: 1.1rem;
+      flex: 1 1 100%;
+    }
+    .cmd-table {
+      font-size: 12px;
+    }
+    .cmd-table td:first-child {
+      white-space: normal;
+      word-break: break-word;
+      width: auto;
+      min-width: 7.5rem;
+    }
+    .cmd-table th,
+    .cmd-table td {
+      padding: 0.5rem 0.4rem;
+    }
+    pre {
+      padding: 0.85rem;
+      font-size: 10.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      overflow-x: visible;
+    }
+    .flow-row {
+      padding: 0.85rem;
+    }
+    .flow-step {
+      font-size: 10px;
+      padding: 0.35rem 0.65rem;
+    }
+    .tip-box,
+    .warn-box,
+    .danger-box {
+      font-size: 12.5px;
+      padding: 0.65rem 0.85rem;
+    }
+  }
+</style>
+</head>
+<body>
+<h1 class="sr-only">Terraform Cheat Sheet — comprehensive reference for DevOps engineers</h1>
+
+<div class="page">
+  <aside class="sidebar" aria-label="Section navigation">
+    <div class="sidebar-brand">Jump to</div>
+    <nav>
+      <a class="nav-link" href="#s1">01 Installation</a>
+      <a class="nav-link" href="#s2">02 Workflow</a>
+      <a class="nav-link" href="#s3">03 CLI</a>
+      <a class="nav-link" href="#s4">04 HCL Syntax</a>
+      <a class="nav-link" href="#s5">05 Providers</a>
+      <a class="nav-link" href="#s6">06 Resources</a>
+      <a class="nav-link" href="#s7">07 Variables</a>
+      <a class="nav-link" href="#s8">08 Outputs</a>
+      <a class="nav-link" href="#s9">09 Locals</a>
+      <a class="nav-link" href="#s10">10 State</a>
+      <a class="nav-link" href="#s11">11 Modules</a>
+      <a class="nav-link" href="#s12">12 Workspaces</a>
+      <a class="nav-link" href="#s13">13 Functions</a>
+      <a class="nav-link" href="#s14">14 Meta-args</a>
+      <a class="nav-link" href="#s15">15 Backends</a>
+      <a class="nav-link" href="#s16">16 Best practices</a>
+    </nav>
+  </aside>
+
+  <div class="main">
+<div class="sheet-wrapper">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-left">
+      <h1>Terraform <span>Cheat Sheet</span></h1>
+      <p>Beginner–Advanced · Infrastructure as Code · Verified for Terraform 1.15+</p>
+    </div>
+    <div class="hero-badges">
+      <span class="badge badge-teal">v1.15+</span>
+      <span class="badge badge-purple">HCL 2</span>
+      <span class="badge badge-blue">S3 native lock</span>
+      <span class="badge badge-amber">Jun 2026</span>
+    </div>
+  </div>
+
+  <!-- TOC -->
+  <div class="toc">
+    <div class="toc-label">Contents</div>
+    <div class="toc-grid">
+      <a class="toc-item" href="#s1">Installation &amp; Setup</a>
+      <a class="toc-item" href="#s2">Core Workflow</a>
+      <a class="toc-item" href="#s3">CLI Commands</a>
+      <a class="toc-item" href="#s4">Configuration Syntax</a>
+      <a class="toc-item" href="#s5">Providers</a>
+      <a class="toc-item" href="#s6">Resources</a>
+      <a class="toc-item" href="#s7">Variables</a>
+      <a class="toc-item" href="#s8">Outputs</a>
+      <a class="toc-item" href="#s9">Locals &amp; Expressions</a>
+      <a class="toc-item" href="#s10">State Management</a>
+      <a class="toc-item" href="#s11">Modules</a>
+      <a class="toc-item" href="#s12">Workspaces</a>
+      <a class="toc-item" href="#s13">Built-in Functions</a>
+      <a class="toc-item" href="#s14">Meta-Arguments</a>
+      <a class="toc-item" href="#s15">Backends</a>
+      <a class="toc-item" href="#s16">Best Practices</a>
+    </div>
+  </div>
+
+  <!-- S1: INSTALLATION -->
+  <div class="section" id="s1">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <span class="section-title">Installation &amp; Setup</span>
+      <span class="section-badge sb-beginner">beginner</span>
+    </div>
+
+    <div class="cards-3">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-brand-apple" aria-hidden="true"></i> macOS</div>
+        <pre><span class="cmt"># Homebrew (recommended)</span>
+brew tap hashicorp/tap
+brew install hashicorp/tap/terraform
+
+<span class="cmt"># Upgrade</span>
+brew upgrade hashicorp/tap/terraform</pre>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-brand-ubuntu" aria-hidden="true"></i> Linux (Debian/Ubuntu)</div>
+        <pre>wget -O- https://apt.releases.hashicorp.com/gpg \
+  | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+
+echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] \
+  https://apt.releases.hashicorp.com $(lsb_release -cs) main" \
+  | sudo tee /etc/apt/sources.list.d/hashicorp.list
+
+sudo apt-get update && sudo apt-get install terraform</pre>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-brand-windows" aria-hidden="true"></i> Windows</div>
+        <pre><span class="cmt"># Chocolatey</span>
+choco install terraform
+
+<span class="cmt"># winget</span>
+winget install Hashicorp.Terraform
+
+<span class="cmt"># Verify install</span>
+terraform -version</pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-tool" aria-hidden="true"></i> Version Management with tfenv</div>
+      <pre><span class="cmt"># Install tfenv (macOS)</span>
+brew install tfenv
+
+tfenv install 1.15.2      <span class="cmt"># install specific version</span>
+tfenv use 1.15.2           <span class="cmt"># switch to version</span>
+tfenv list                 <span class="cmt"># list installed versions</span>
+tfenv list-remote          <span class="cmt"># list available versions</span></pre>
+    </div>
+    <div class="tip-box"><strong>Tip:</strong> Use a <code>.terraform-version</code> file in your project root to pin the version for all contributors.</div>
+  </div>
+
+  <!-- S2: CORE WORKFLOW -->
+  <div class="section" id="s2">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <span class="section-title">Core Workflow</span>
+      <span class="section-badge sb-beginner">beginner</span>
+    </div>
+
+    <div class="flow-row">
+      <span class="flow-step init">terraform init</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step plan">terraform plan</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step apply">terraform apply</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step state">terraform show</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step dest">terraform destroy</span>
+    </div>
+
+    <div class="cards-2" style="margin-top:12px">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-player-play" aria-hidden="true"></i> Typical project start</div>
+        <pre><span class="cmt"># 1. Initialise (download providers/modules)</span>
+terraform init
+
+<span class="cmt"># 2. Format &amp; validate</span>
+terraform fmt -recursive
+terraform validate
+
+<span class="cmt"># 3. Preview changes</span>
+terraform plan -out=tfplan
+
+<span class="cmt"># 4. Apply saved plan</span>
+terraform apply tfplan</pre>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-file-code" aria-hidden="true"></i> Minimal project structure</div>
+        <pre>my-infra/
+├── main.tf          <span class="cmt"># resources</span>
+├── variables.tf     <span class="cmt"># input variables</span>
+├── outputs.tf       <span class="cmt"># output values</span>
+├── providers.tf     <span class="cmt"># provider config</span>
+├── backend.tf       <span class="cmt"># remote state</span>
+├── locals.tf        <span class="cmt"># local values</span>
+└── terraform.tfvars <span class="cmt"># variable values</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- S3: CLI -->
+  <div class="section" id="s3">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <span class="section-title">CLI Commands</span>
+      <span class="section-badge sb-beginner">beginner</span>
+    </div>
+
+    <div class="cards-2">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-terminal" aria-hidden="true"></i> Core commands</div>
+        <div class="table-scroll">
+        <table class="cmd-table">
+          <thead><tr><th>Command</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>terraform init</td><td>Initialise working directory</td></tr>
+            <tr><td>terraform init -upgrade</td><td>Upgrade provider/module versions</td></tr>
+            <tr><td>terraform init -reconfigure</td><td>Force backend re-initialisation</td></tr>
+            <tr><td>terraform plan</td><td>Show execution plan</td></tr>
+            <tr><td>terraform plan -out=file</td><td>Save plan to file</td></tr>
+            <tr><td>terraform plan -destroy</td><td>Preview destroy operations</td></tr>
+            <tr><td>terraform plan -target=&lt;addr&gt;</td><td>Plan for specific resource only</td></tr>
+            <tr><td>terraform apply</td><td>Apply changes (prompts yes)</td></tr>
+            <tr><td>terraform apply -auto-approve</td><td>Apply without prompt</td></tr>
+            <tr><td>terraform apply tfplan</td><td>Apply saved plan file</td></tr>
+            <tr><td>terraform apply -refresh-only</td><td>Sync state with real infra (no changes)</td></tr>
+            <tr><td>terraform destroy</td><td>Destroy all managed resources</td></tr>
+            <tr><td>terraform destroy -target=&lt;addr&gt;</td><td>Destroy single resource</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-tool" aria-hidden="true"></i> Inspection &amp; utility</div>
+        <div class="table-scroll">
+        <table class="cmd-table">
+          <thead><tr><th>Command</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>terraform validate</td><td>Check config for errors</td></tr>
+            <tr><td>terraform fmt</td><td>Format HCL files</td></tr>
+            <tr><td>terraform fmt -check</td><td>Check formatting (CI mode)</td></tr>
+            <tr><td>terraform show</td><td>Show current state</td></tr>
+            <tr><td>terraform show tfplan</td><td>Show human-readable plan file</td></tr>
+            <tr><td>terraform output</td><td>List all outputs</td></tr>
+            <tr><td>terraform output &lt;name&gt;</td><td>Get specific output value</td></tr>
+            <tr><td>terraform output -json</td><td>Output as JSON</td></tr>
+            <tr><td>terraform console</td><td>Interactive expression REPL</td></tr>
+            <tr><td>terraform graph</td><td>Generate DOT dependency graph</td></tr>
+            <tr><td>terraform version</td><td>Print Terraform version</td></tr>
+            <tr><td>terraform providers</td><td>Show required providers</td></tr>
+            <tr><td>terraform test</td><td>Run module integration tests (1.6+)</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="warn-box" style="margin-top:10px"><strong>Note:</strong> <code>terraform refresh</code> still exists; prefer <code>apply -refresh-only</code> in production. Use <code>-target</code> only as an escape hatch.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S4: SYNTAX -->
+  <div class="section" id="s4">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <span class="section-title">Configuration Syntax (HCL)</span>
+      <span class="section-badge sb-beginner">beginner</span>
+    </div>
+
+    <div class="cards-2">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-code" aria-hidden="true"></i> Block types &amp; syntax</div>
+        <pre><span class="cmt"># Block type  "Label 1"  "Label 2"  {</span>
+<span class="kw">resource</span> <span class="str">"aws_instance"</span> <span class="str">"web"</span> {
+  ami           = <span class="var-col">data.aws_ami.ubuntu.id</span>  <span class="cmt"># never hardcode AMIs</span>
+  instance_type = <span class="str">"t3.micro"</span>
+  
+  <span class="cmt"># Nested block</span>
+  tags = {
+    Name = <span class="str">"web-server"</span>
+  }
+}
+
+<span class="cmt"># Data source</span>
+<span class="kw">data</span> <span class="str">"aws_ami"</span> <span class="str">"ubuntu"</span> {
+  most_recent = <span class="kw">true</span>
+  owners      = [<span class="str">"099720109477"</span>]
+}</pre>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-braces" aria-hidden="true"></i> Data types</div>
+        <pre><span class="cmt"># Primitive types</span>
+name    = <span class="str">"hello"</span>          <span class="cmt"># string</span>
+count   = <span class="fn">42</span>               <span class="cmt"># number</span>
+enabled = <span class="kw">true</span>             <span class="cmt"># bool</span>
+
+<span class="cmt"># Collection types</span>
+tags = {                    <span class="cmt"># map(string)</span>
+  env = <span class="str">"prod"</span>
+}
+azs = [<span class="str">"eu-west-1a"</span>, <span class="str">"eu-west-1b"</span>]  <span class="cmt"># list</span>
+ports = [<span class="fn">80</span>, <span class="fn">443</span>, <span class="fn">8080</span>]               <span class="cmt"># list(number)</span>
+
+<span class="cmt"># String interpolation</span>
+name = <span class="str">"app-${var.env}-${var.region}"</span>
+
+<span class="cmt"># Heredoc</span>
+policy = &lt;&lt;-EOT
+  Allow s3:GetObject
+EOT</pre>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:10px">
+      <div class="card-title"><i class="ti ti-git-branch" aria-hidden="true"></i> References &amp; expressions</div>
+      <pre><span class="cmt"># Resource reference</span>
+<span class="var-col">aws_instance.web.id</span>
+<span class="var-col">aws_instance.web.private_ip</span>
+
+<span class="cmt"># Data source reference</span>
+<span class="var-col">data.aws_ami.ubuntu.id</span>
+
+<span class="cmt"># Variable reference</span>
+<span class="var-col">var.instance_type</span>
+
+<span class="cmt"># Module output reference</span>
+<span class="var-col">module.vpc.subnet_ids</span>
+
+<span class="cmt"># Local value reference</span>
+<span class="var-col">local.common_tags</span>
+
+<span class="cmt"># Conditional expression (ternary)</span>
+instance_type = <span class="var-col">var.env</span> == <span class="str">"prod"</span> ? <span class="str">"t3.large"</span> : <span class="str">"t3.micro"</span>
+
+<span class="cmt"># For expression</span>
+upper_names = [<span class="kw">for</span> s <span class="kw">in</span> <span class="var-col">var.names</span> : <span class="fn">upper</span>(s)]
+tag_map     = {<span class="kw">for</span> k, v <span class="kw">in</span> <span class="var-col">var.tags</span> : k => <span class="fn">upper</span>(v)}</pre>
+    </div>
+  </div>
+
+  <!-- S5: PROVIDERS -->
+  <div class="section" id="s5">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <span class="section-title">Providers</span>
+      <span class="section-badge sb-beginner">beginner</span>
+    </div>
+    <div class="cards-2">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-cloud" aria-hidden="true"></i> Provider configuration</div>
+        <pre><span class="cmt"># providers.tf</span>
+<span class="kw">terraform</span> {
+  required_version = <span class="str">">= 1.11.0"</span>  <span class="cmt"># for S3 use_lockfile</span>
+
+  required_providers {
+    aws = {
+      source  = <span class="str">"hashicorp/aws"</span>
+      version = <span class="str">"~> 5.0"</span>  <span class="cmt"># pin to your org standard</span>
+    }
+    azurerm = {
+      source  = <span class="str">"hashicorp/azurerm"</span>
+      version = <span class="str">"~> 4.0"</span>
+    }
+  }
+}
+
+<span class="kw">provider</span> <span class="str">"aws"</span> {
+  region  = <span class="str">"eu-west-2"</span>
+  profile = <span class="str">"default"</span>
+  
+  default_tags {
+    tags = {
+      ManagedBy = <span class="str">"Terraform"</span>
+      Project   = <span class="var-col">var.project_name</span>
+    }
+  }
+}</pre>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-arrows-shuffle" aria-hidden="true"></i> Multiple provider aliases</div>
+        <pre><span class="cmt"># Deploy to two AWS regions</span>
+<span class="kw">provider</span> <span class="str">"aws"</span> {
+  alias  = <span class="str">"us"</span>
+  region = <span class="str">"us-east-1"</span>
+}
+
+<span class="kw">provider</span> <span class="str">"aws"</span> {
+  alias  = <span class="str">"eu"</span>
+  region = <span class="str">"eu-west-2"</span>
+}
+
+<span class="cmt"># Use alias in resource</span>
+<span class="kw">resource</span> <span class="str">"aws_s3_bucket"</span> <span class="str">"replica"</span> {
+  provider = <span class="var-col">aws.eu</span>
+  bucket   = <span class="str">"my-replica-bucket"</span>
+}</pre>
+        <div class="subsection-title" style="margin-top:14px;">Version constraints</div>
+        <ul class="bullets">
+          <li><code>= 1.2.3</code> — exact version</li>
+          <li><code>>= 1.2.0</code> — minimum version</li>
+          <li><code>~> 5.0</code> — allows <code>5.x</code>, not <code>6.x</code></li>
+          <li><code>~> 5.1.0</code> — allows <code>5.1.x</code>, not <code>5.2</code></li>
+          <li><code>>= 1.0, < 2.0</code> — range</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- S6: RESOURCES -->
+  <div class="section" id="s6">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <span class="section-title">Resources</span>
+      <span class="section-badge sb-beginner">beginner</span>
+    </div>
+    <div class="cards-2">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-server" aria-hidden="true"></i> Resource anatomy</div>
+        <pre><span class="kw">resource</span> <span class="str">"&lt;TYPE&gt;"</span> <span class="str">"&lt;LOCAL_NAME&gt;"</span> {
+  <span class="cmt"># Required + optional arguments</span>
+  &lt;argument&gt; = &lt;value&gt;
+
+  <span class="cmt"># Nested blocks</span>
+  &lt;block_type&gt; {
+    &lt;argument&gt; = &lt;value&gt;
+  }
+
+  <span class="cmt"># Meta-arguments (any resource)</span>
+  count             = 3
+  for_each          = <span class="var-col">var.buckets</span>
+  depends_on        = [<span class="var-col">aws_vpc.main</span>]
+  provider          = <span class="var-col">aws.eu</span>
+  lifecycle { ... }
+}</pre>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-database" aria-hidden="true"></i> Data sources</div>
+        <pre><span class="cmt"># Read existing infrastructure</span>
+<span class="kw">data</span> <span class="str">"aws_vpc"</span> <span class="str">"existing"</span> {
+  id = <span class="str">"vpc-0abc123"</span>
+}
+
+<span class="kw">data</span> <span class="str">"aws_subnets"</span> <span class="str">"public"</span> {
+  filter {
+    name   = <span class="str">"vpc-id"</span>
+    values = [<span class="var-col">data.aws_vpc.existing.id</span>]
+  }
+  tags = { Tier = <span class="str">"public"</span> }
+}
+
+<span class="cmt"># Reference data source</span>
+subnet_ids = <span class="var-col">data.aws_subnets.public.ids</span>
+
+<span class="cmt"># SSM Parameter Store</span>
+<span class="kw">data</span> <span class="str">"aws_ssm_parameter"</span> <span class="str">"db_pass"</span> {
+  name            = <span class="str">"/prod/db/password"</span>
+  with_decryption = <span class="kw">true</span>
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- S7: VARIABLES -->
+  <div class="section" id="s7">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <span class="section-title">Variables</span>
+      <span class="section-badge sb-intermediate">intermediate</span>
+    </div>
+    <div class="cards-2">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-variable" aria-hidden="true"></i> Input variable definition</div>
+        <pre><span class="cmt"># variables.tf</span>
+<span class="kw">variable</span> <span class="str">"instance_type"</span> {
+  type        = string
+  description = <span class="str">"EC2 instance type"</span>
+  default     = <span class="str">"t3.micro"</span>
+}
+
+<span class="kw">variable</span> <span class="str">"vpc_cidr"</span> {
+  type    = string
+  default = <span class="str">"10.0.0.0/16"</span>
+  
+  validation {
+    condition = <span class="fn">can</span>(<span class="fn">cidrnetmask</span>(<span class="var-col">var.vpc_cidr</span>))
+    error_message = <span class="str">"Must be valid CIDR notation."</span>
+  }
+}
+
+<span class="kw">variable</span> <span class="str">"tags"</span> {
+  type    = map(string)
+  default = {}
+}
+
+<span class="kw">variable</span> <span class="str">"azs"</span> {
+  type    = list(string)
+}
+
+<span class="kw">variable</span> <span class="str">"db_password"</span> {
+  type      = string
+  sensitive = <span class="kw">true</span>
+  ephemeral = <span class="kw">true</span>  <span class="cmt"># 1.10+: omitted from state/plan</span>
+  <span class="cmt"># No default — forces explicit supply</span>
+}</pre>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-list" aria-hidden="true"></i> Variable assignment precedence</div>
+        <ul class="bullets" style="margin-bottom:12px">
+          <li><strong>Highest:</strong> <code>-var</code> / <code>-var-file</code> on CLI (order matters)</li>
+          <li><code>*.auto.tfvars</code> / <code>*.auto.tfvars.json</code> (lexical order)</li>
+          <li><code>terraform.tfvars.json</code></li>
+          <li><code>terraform.tfvars</code></li>
+          <li><code>TF_VAR_&lt;name&gt;</code> environment variables</li>
+          <li><strong>Lowest:</strong> <code>default</code> in variable block</li>
+        </ul>
+
+        <div class="subsection-title">terraform.tfvars example</div>
+        <pre>instance_type = <span class="str">"t3.small"</span>
+azs           = [<span class="str">"eu-west-2a"</span>, <span class="str">"eu-west-2b"</span>]
+tags = {
+  env     = <span class="str">"staging"</span>
+  project = <span class="str">"myapp"</span>
+}</pre>
+
+        <div class="subsection-title">CLI usage</div>
+        <pre>terraform apply \
+  -var="instance_type=t3.large" \
+  -var-file="prod.tfvars"
+
+<span class="cmt"># Environment variable</span>
+export TF_VAR_db_password=<span class="str">"supersecret"</span></pre>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:10px">
+      <div class="card-title"><i class="ti ti-code-dots" aria-hidden="true"></i> Complex variable types</div>
+      <pre><span class="cmt"># Object type</span>
+<span class="kw">variable</span> <span class="str">"db_config"</span> {
+  type = object({
+    engine  = string
+    version = string
+    port    = number
+    multi_az = bool
+  })
+  default = {
+    engine   = <span class="str">"postgres"</span>
+    version  = <span class="str">"15.4"</span>
+    port     = <span class="fn">5432</span>
+    multi_az = <span class="kw">false</span>
+  }
+}
+
+<span class="cmt"># List of objects</span>
+<span class="kw">variable</span> <span class="str">"subnets"</span> {
+  type = list(object({
+    cidr = string
+    az   = string
+    public = bool
+  }))
+}
+
+<span class="cmt"># Usage</span>
+port = <span class="var-col">var.db_config.port</span></pre>
+    </div>
+  </div>
+
+  <!-- S8: OUTPUTS -->
+  <div class="section" id="s8">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <span class="section-title">Outputs</span>
+      <span class="section-badge sb-beginner">beginner</span>
+    </div>
+    <div class="cards-2">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-arrow-up-right" aria-hidden="true"></i> Output definition</div>
+        <pre><span class="cmt"># outputs.tf</span>
+<span class="kw">output</span> <span class="str">"instance_ip"</span> {
+  value       = <span class="var-col">aws_instance.web.public_ip</span>
+  description = <span class="str">"Public IP of the web instance"</span>
+}
+
+<span class="kw">output</span> <span class="str">"db_endpoint"</span> {
+  value     = <span class="var-col">aws_db_instance.main.endpoint</span>
+  sensitive = <span class="kw">true</span>  <span class="cmt"># masked in logs</span>
+}
+
+<span class="kw">output</span> <span class="str">"subnet_ids"</span> {
+  value = [<span class="kw">for</span> s <span class="kw">in</span> <span class="var-col">aws_subnet.public</span> : s.id]
+}
+
+<span class="kw">output</span> <span class="str">"all_arns"</span> {
+  value = {
+    instance = <span class="var-col">aws_instance.web.arn</span>
+    bucket   = <span class="var-col">aws_s3_bucket.app.arn</span>
+  }
+}</pre>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-terminal-2" aria-hidden="true"></i> Reading outputs</div>
+        <pre><span class="cmt"># Show all outputs</span>
+terraform output
+
+<span class="cmt"># Get specific output (raw)</span>
+terraform output -raw instance_ip
+
+<span class="cmt"># JSON format (for scripts)</span>
+terraform output -json
+
+<span class="cmt"># In shell scripts</span>
+IP=$(terraform output -raw instance_ip)
+echo "Deploying to $IP"
+
+<span class="cmt"># Consume from another module</span>
+vpc_id = <span class="var-col">module.network.vpc_id</span></pre>
+
+        <div class="tip-box" style="margin-top:10px"><strong>Tip:</strong> Outputs are how modules expose values to callers. Design them as your module's public API.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S9: LOCALS -->
+  <div class="section" id="s9">
+    <div class="section-header">
+      <span class="section-num">09</span>
+      <span class="section-title">Locals &amp; Expressions</span>
+      <span class="section-badge sb-intermediate">intermediate</span>
+    </div>
+    <div class="cards-2">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-math" aria-hidden="true"></i> Local values</div>
+        <pre><span class="kw">locals</span> {
+  <span class="cmt"># Computed once, reused anywhere</span>
+  name_prefix = <span class="str">"${var.project}-${var.env}"</span>
+  
+  common_tags = <span class="fn">merge</span>(<span class="var-col">var.tags</span>, {
+    Environment = <span class="var-col">var.env</span>
+    ManagedBy   = <span class="str">"Terraform"</span>
+    Project     = <span class="var-col">var.project</span>
+  })
+  
+  is_prod = <span class="var-col">var.env</span> == <span class="str">"prod"</span>
+  
+  <span class="cmt"># Derived list</span>
+  private_subnet_cidrs = [
+    <span class="kw">for</span> i, az <span class="kw">in</span> <span class="var-col">var.azs</span> :
+    <span class="fn">cidrsubnet</span>(<span class="var-col">var.vpc_cidr</span>, 8, i)
+  ]
+}
+
+<span class="cmt"># Reference</span>
+tags = <span class="var-col">local.common_tags</span>
+name = <span class="str">"${local.name_prefix}-ec2"</span></pre>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-filter" aria-hidden="true"></i> For expressions &amp; conditionals</div>
+        <pre><span class="cmt"># Filter list</span>
+prod_buckets = [
+  <span class="kw">for</span> b <span class="kw">in</span> <span class="var-col">var.buckets</span> : b
+  <span class="kw">if</span> b.env == <span class="str">"prod"</span>
+]
+
+<span class="cmt"># Transform to map</span>
+bucket_map = {
+  <span class="kw">for</span> b <span class="kw">in</span> <span class="var-col">var.buckets</span> :
+  b.name => b.region
+}
+
+<span class="cmt"># Ternary conditional</span>
+disk_size = <span class="var-col">local.is_prod</span> ? <span class="fn">500</span> : <span class="fn">100</span>
+
+<span class="cmt"># Dynamic block</span>
+<span class="kw">dynamic</span> <span class="str">"ingress"</span> {
+  for_each = <span class="var-col">var.allowed_ports</span>
+  content {
+    from_port = ingress.value
+    to_port   = ingress.value
+    protocol  = <span class="str">"tcp"</span>
+    cidr_blocks = [<span class="str">"0.0.0.0/0"</span>]
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- S10: STATE -->
+  <div class="section" id="s10">
+    <div class="section-header">
+      <span class="section-num">10</span>
+      <span class="section-title">State Management</span>
+      <span class="section-badge sb-intermediate">intermediate</span>
+    </div>
+
+    <div class="danger-box"><strong>Never edit terraform.tfstate manually.</strong> Use <code>terraform state</code> subcommands instead.</div>
+
+    <div class="cards-2" style="margin-top:10px">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-files" aria-hidden="true"></i> State commands</div>
+        <div class="table-scroll">
+        <table class="cmd-table">
+          <thead><tr><th>Command</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>terraform state list</td><td>List all resources in state</td></tr>
+            <tr><td>terraform state show &lt;addr&gt;</td><td>Show resource state details</td></tr>
+            <tr><td>terraform state mv &lt;src&gt; &lt;dst&gt;</td><td>Move / rename resource in state</td></tr>
+            <tr><td>terraform state rm &lt;addr&gt;</td><td>Remove resource from state (no destroy)</td></tr>
+            <tr><td>terraform state pull</td><td>Download remote state to stdout</td></tr>
+            <tr><td>terraform state push &lt;file&gt;</td><td>Upload state file to backend</td></tr>
+            <tr><td>terraform import &lt;addr&gt; &lt;id&gt;</td><td>Import existing resource into state</td></tr>
+            <tr><td>terraform apply -refresh-only</td><td>Sync state (preferred over refresh)</td></tr>
+            <tr><td>terraform refresh</td><td>Legacy sync — use apply -refresh-only</td></tr>
+            <tr><td>terraform force-unlock &lt;lock-id&gt;</td><td>Release stuck state lock</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-cloud-upload" aria-hidden="true"></i> Remote state &amp; locking</div>
+        <pre><span class="cmt"># backend.tf — S3 + native locking (1.11+)</span>
+<span class="kw">terraform</span> {
+  backend <span class="str">"s3"</span> {
+    bucket         = <span class="str">"my-tf-state"</span>
+    key            = <span class="str">"prod/network/terraform.tfstate"</span>
+    region         = <span class="str">"eu-west-2"</span>
+    encrypt        = <span class="kw">true</span>
+    use_lockfile   = <span class="kw">true</span>  <span class="cmt"># required for team safety</span>
+    profile        = <span class="str">"myorg-prod"</span>
+  }
+}</pre>
+        <div class="warn-box" style="margin-top:8px"><strong>Deprecated:</strong> <code>dynamodb_table</code> locking still works during migration but is no longer recommended. Backend blocks cannot use <code>var</code> or <code>local</code> — use partial config instead.</div>
+
+        <div class="subsection-title">Read remote state from another root</div>
+        <pre><span class="kw">data</span> <span class="str">"terraform_remote_state"</span> <span class="str">"network"</span> {
+  backend = <span class="str">"s3"</span>
+  config = {
+    bucket = <span class="str">"my-tf-state"</span>
+    key    = <span class="str">"prod/network/terraform.tfstate"</span>
+    region = <span class="str">"eu-west-2"</span>
+  }
+}
+
+vpc_id = <span class="var-col">data.terraform_remote_state.network.outputs.vpc_id</span></pre>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:10px">
+      <div class="card-title"><i class="ti ti-download" aria-hidden="true"></i> Importing existing resources</div>
+      <pre><span class="cmt"># Terraform 1.5+ — import block (preferred)</span>
+<span class="kw">import</span> {
+  to = <span class="var-col">aws_s3_bucket.legacy</span>
+  id = <span class="str">"my-existing-bucket-name"</span>
+}
+
+<span class="cmt"># Classic CLI import (pre-1.5)</span>
+terraform import aws_s3_bucket.legacy my-existing-bucket-name
+terraform import aws_instance.web i-0abc123def456</pre>
+    </div>
+  </div>
+
+  <!-- S11: MODULES -->
+  <div class="section" id="s11">
+    <div class="section-header">
+      <span class="section-num">11</span>
+      <span class="section-title">Modules</span>
+      <span class="section-badge sb-intermediate">intermediate</span>
+    </div>
+    <div class="cards-2">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-package" aria-hidden="true"></i> Calling a module</div>
+        <pre><span class="cmt"># main.tf</span>
+<span class="kw">module</span> <span class="str">"vpc"</span> {
+  <span class="cmt"># Local path</span>
+  source = <span class="str">"./modules/vpc"</span>
+  
+  <span class="cmt"># Terraform Registry</span>
+  <span class="cmt"># source  = "terraform-aws-modules/vpc/aws"</span>
+  <span class="cmt"># version = "~> 5.0"</span>
+  
+  <span class="cmt"># GitHub</span>
+  <span class="cmt"># source = "github.com/org/repo//modules/vpc"</span>
+
+  <span class="cmt"># Pass variables</span>
+  vpc_cidr = <span class="str">"10.0.0.0/16"</span>
+  azs      = [<span class="str">"eu-west-2a"</span>, <span class="str">"eu-west-2b"</span>]
+  env      = <span class="var-col">var.env</span>
+}
+
+<span class="cmt"># Use module outputs</span>
+subnet_ids = <span class="var-col">module.vpc.public_subnet_ids</span></pre>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-layout-board" aria-hidden="true"></i> Module structure</div>
+        <pre>modules/
+└── vpc/
+    ├── main.tf       <span class="cmt"># resources</span>
+    ├── variables.tf  <span class="cmt"># input variables</span>
+    ├── outputs.tf    <span class="cmt"># outputs (public API)</span>
+    ├── versions.tf   <span class="cmt"># provider requirements</span>
+    └── README.md     <span class="cmt"># documentation</span></pre>
+
+        <div class="subsection-title">Module commands</div>
+        <pre>terraform init       <span class="cmt"># downloads modules</span>
+terraform get        <span class="cmt"># update modules only</span>
+terraform get -update <span class="cmt"># force refresh</span></pre>
+
+        <div class="tip-box" style="margin-top:8px"><strong>Tip:</strong> Pin Registry modules with <code>version</code>. Never rely on <code>latest</code> in production.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S12: WORKSPACES -->
+  <div class="section" id="s12">
+    <div class="section-header">
+      <span class="section-num">12</span>
+      <span class="section-title">Workspaces</span>
+      <span class="section-badge sb-intermediate">intermediate</span>
+    </div>
+    <div class="cards-2">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-layout-columns" aria-hidden="true"></i> Workspace commands</div>
+        <div class="table-scroll">
+        <table class="cmd-table">
+          <thead><tr><th>Command</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>terraform workspace list</td><td>List all workspaces</td></tr>
+            <tr><td>terraform workspace show</td><td>Show current workspace</td></tr>
+            <tr><td>terraform workspace new staging</td><td>Create new workspace</td></tr>
+            <tr><td>terraform workspace select prod</td><td>Switch workspace</td></tr>
+            <tr><td>terraform workspace delete staging</td><td>Delete workspace</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-code" aria-hidden="true"></i> Using workspaces in config</div>
+        <pre><span class="cmt"># terraform.workspace returns name</span>
+<span class="kw">locals</span> {
+  instance_type = {
+    default = <span class="str">"t3.micro"</span>
+    staging = <span class="str">"t3.small"</span>
+    prod    = <span class="str">"t3.xlarge"</span>
+  }
+}
+
+resource <span class="str">"aws_instance"</span> <span class="str">"app"</span> {
+  instance_type = <span class="fn">lookup</span>(
+    <span class="var-col">local.instance_type</span>,
+    <span class="var-col">terraform.workspace</span>,
+    <span class="str">"t3.micro"</span>
+  )
+}</pre>
+        <div class="warn-box" style="margin-top:8px"><strong>Note:</strong> Workspaces share the same backend and config. For strong isolation (separate AWS accounts/state), prefer separate root modules.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S13: FUNCTIONS -->
+  <div class="section" id="s13">
+    <div class="section-header">
+      <span class="section-num">13</span>
+      <span class="section-title">Built-in Functions</span>
+      <span class="section-badge sb-intermediate">intermediate</span>
+    </div>
+    <div class="cards-3">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-abc" aria-hidden="true"></i> String</div>
+        <pre><span class="fn">format</span>(<span class="str">"%s-%s"</span>, a, b)
+<span class="fn">formatlist</span>(<span class="str">"sg-%s"</span>, list)
+<span class="fn">join</span>(<span class="str">","</span>, list)
+<span class="fn">split</span>(<span class="str">","</span>, str)
+<span class="fn">replace</span>(str, old, new)
+<span class="fn">trimspace</span>(str)
+<span class="fn">upper</span>(str) / <span class="fn">lower</span>(str)
+<span class="fn">substr</span>(str, 0, 5)
+<span class="fn">startswith</span>(str, prefix)
+<span class="fn">endswith</span>(str, suffix)</pre>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-list" aria-hidden="true"></i> Collection</div>
+        <pre><span class="fn">length</span>(list_or_map)
+<span class="fn">contains</span>(list, value)
+<span class="fn">concat</span>(list1, list2)
+<span class="fn">flatten</span>([[1,2],[3]])
+<span class="fn">distinct</span>(list)
+<span class="fn">compact</span>(list)  <span class="cmt"># remove ""</span>
+<span class="fn">merge</span>(map1, map2)
+<span class="fn">keys</span>(map)
+<span class="fn">values</span>(map)
+<span class="fn">lookup</span>(map, key, default)
+<span class="fn">toset</span>(list)
+<span class="fn">zipmap</span>(keys, vals)</pre>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-cloud" aria-hidden="true"></i> Network &amp; Encoding</div>
+        <pre><span class="fn">cidrsubnet</span>(cidr,bits,num)
+<span class="fn">cidrhost</span>(cidr, hostnum)
+<span class="fn">cidrnetmask</span>(cidr)
+<span class="fn">cidrrange</span>(cidr)
+
+<span class="fn">base64encode</span>(string)
+<span class="fn">base64decode</span>(string)
+<span class="fn">jsonencode</span>(value)
+<span class="fn">jsondecode</span>(string)
+<span class="fn">yamlencode</span>(value)
+<span class="fn">yamldecode</span>(string)
+<span class="fn">tostring</span>(val)
+<span class="fn">tonumber</span>(str)</pre>
+      </div>
+    </div>
+    <div class="cards-3">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-file" aria-hidden="true"></i> File &amp; Hashing</div>
+        <pre><span class="fn">file</span>(<span class="str">"path/to/file"</span>)
+<span class="fn">filebase64</span>(<span class="str">"file.zip"</span>)
+<span class="fn">templatefile</span>(path, vars)
+<span class="fn">md5</span>(string)
+<span class="fn">sha256</span>(string)
+<span class="fn">sha512</span>(string)
+<span class="fn">filemd5</span>(<span class="str">"archive.zip"</span>)
+<span class="fn">filesha256</span>(<span class="str">"lambda.zip"</span>)</pre>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-math" aria-hidden="true"></i> Numeric</div>
+        <pre><span class="fn">abs</span>(-5)          <span class="cmt"># 5</span>
+<span class="fn">ceil</span>(1.2)         <span class="cmt"># 2</span>
+<span class="fn">floor</span>(1.8)        <span class="cmt"># 1</span>
+<span class="fn">max</span>(1, 5, 3)      <span class="cmt"># 5</span>
+<span class="fn">min</span>(1, 5, 3)      <span class="cmt"># 1</span>
+<span class="fn">pow</span>(2, 8)         <span class="cmt"># 256</span>
+<span class="fn">log</span>(8, 2)         <span class="cmt"># 3</span></pre>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-error-404" aria-hidden="true"></i> Type &amp; Logic</div>
+        <pre><span class="fn">coalesce</span>(a, b, c)  <span class="cmt"># first non-null</span>
+<span class="fn">coalescelist</span>(a, b) <span class="cmt"># first non-empty</span>
+<span class="fn">can</span>(expression)    <span class="cmt"># returns bool</span>
+<span class="fn">try</span>(a, b, fallback) <span class="cmt"># first no-error</span>
+<span class="fn">tolist</span>(value)
+<span class="fn">tomap</span>(value)
+<span class="fn">tobool</span>(str)
+<span class="fn">nonsensitive</span>(val)  <span class="cmt"># unwrap sensitive</span></pre>
+      </div>
+    </div>
+    <div class="tip-box"><strong>Test functions:</strong> Run <code>terraform console</code> and type any function call — e.g. <code>cidrsubnet("10.0.0.0/16", 8, 1)</code> — to evaluate immediately.</div>
+  </div>
+
+  <!-- S14: META-ARGUMENTS -->
+  <div class="section" id="s14">
+    <div class="section-header">
+      <span class="section-num">14</span>
+      <span class="section-title">Meta-Arguments</span>
+      <span class="section-badge sb-intermediate">intermediate</span>
+    </div>
+    <div class="cards-2">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-stack-2" aria-hidden="true"></i> count &amp; for_each</div>
+        <pre><span class="cmt"># count — indexed by number</span>
+<span class="kw">resource</span> <span class="str">"aws_instance"</span> <span class="str">"app"</span> {
+  count         = <span class="var-col">var.instance_count</span>
+  instance_type = <span class="str">"t3.micro"</span>
+  tags = { Name = <span class="str">"app-${count.index}"</span> }
+}
+<span class="cmt"># Reference: aws_instance.app[0].id</span>
+
+<span class="cmt"># for_each — keyed by string/set</span>
+<span class="kw">resource</span> <span class="str">"aws_s3_bucket"</span> <span class="str">"env"</span> {
+  for_each = <span class="fn">toset</span>([<span class="str">"dev"</span>, <span class="str">"staging"</span>, <span class="str">"prod"</span>])
+  bucket   = <span class="str">"myapp-${each.key}"</span>
+}
+<span class="cmt"># Reference: aws_s3_bucket.env["prod"].id</span>
+
+<span class="cmt"># for_each with map</span>
+<span class="kw">resource</span> <span class="str">"aws_iam_user"</span> <span class="str">"dev"</span> {
+  for_each = <span class="var-col">var.users</span>          <span class="cmt"># map(string)</span>
+  name     = each.key
+  path     = each.value
+}</pre>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-refresh" aria-hidden="true"></i> lifecycle &amp; depends_on</div>
+        <pre><span class="kw">resource</span> <span class="str">"aws_instance"</span> <span class="str">"web"</span> {
+  ami           = <span class="var-col">data.aws_ami.ubuntu.id</span>
+  instance_type = <span class="str">"t3.micro"</span>
+
+  lifecycle {
+    <span class="cmt"># Prevent accidental destruction</span>
+    prevent_destroy = <span class="kw">true</span>
+    
+    <span class="cmt"># Create before destroy (blue-green)</span>
+    create_before_destroy = <span class="kw">true</span>
+    
+    <span class="cmt"># Ignore drift on these attributes</span>
+    ignore_changes = [
+      tags[<span class="str">"LastModified"</span>],
+      user_data,
+    ]
+    
+    <span class="cmt"># Custom condition (1.2+)</span>
+    postcondition {
+      condition     = <span class="var-col">self.public_ip</span> != <span class="str">""</span>
+      error_message = <span class="str">"Must have public IP."</span>
+    }
+  }
+  
+  <span class="cmt"># Explicit dependency</span>
+  depends_on = [<span class="var-col">aws_iam_role_policy.main</span>]
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- S15: BACKENDS -->
+  <div class="section" id="s15">
+    <div class="section-header">
+      <span class="section-num">15</span>
+      <span class="section-title">Backends</span>
+      <span class="section-badge sb-advanced">advanced</span>
+    </div>
+    <div class="cards-2">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-brand-aws" aria-hidden="true"></i> S3 backend (AWS)</div>
+        <pre><span class="cmt"># backend.tf — literals only (no var/local)</span>
+<span class="kw">terraform</span> {
+  backend <span class="str">"s3"</span> {
+    bucket       = <span class="str">"acme-tfstate"</span>
+    key          = <span class="str">"prod/network/terraform.tfstate"</span>
+    region       = <span class="str">"eu-west-2"</span>
+    encrypt      = <span class="kw">true</span>
+    use_lockfile = <span class="kw">true</span>
+    kms_key_id   = <span class="str">"alias/terraform-state"</span>
+    role_arn     = <span class="str">"arn:aws:iam::123:role/TfDeployRole"</span>
+  }
+}</pre>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-cloud" aria-hidden="true"></i> Other backends &amp; HCP</div>
+        <pre><span class="cmt"># Partial config — per-environment keys</span>
+<span class="kw">terraform</span> { backend <span class="str">"s3"</span> {} }
+<span class="cmt"># prod.backend.hcl: bucket, key, region, use_lockfile</span>
+<span class="cmt"># terraform init -backend-config=prod.backend.hcl</span>
+
+<span class="cmt"># HCP Terraform — cloud block (recommended)</span>
+<span class="kw">terraform</span> {
+  cloud {
+    organization = <span class="str">"acme-corp"</span>
+    workspaces { name = <span class="str">"prod-network"</span> }
+  }
+}
+
+<span class="cmt"># Legacy remote backend still supported</span>
+backend <span class="str">"remote"</span> { ... }
+
+<span class="cmt"># Azure / GCS</span>
+backend <span class="str">"azurerm"</span> { ... }
+backend <span class="str">"gcs"</span>     { ... }</pre>
+      </div>
+    </div>
+    <div class="tip-box"><strong>Partial backend config:</strong> Keep secrets and per-env values in <code>*.backend.hcl</code> and run <code>terraform init -backend-config=prod.backend.hcl</code>. Never use <code>${var.*}</code> inside a backend block.</div>
+  </div>
+
+  <!-- S16: BEST PRACTICES -->
+  <div class="section" id="s16">
+    <div class="section-header">
+      <span class="section-num">16</span>
+      <span class="section-title">Best Practices</span>
+      <span class="section-badge sb-advanced">advanced</span>
+    </div>
+
+    <div class="cards-2">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-lock" aria-hidden="true"></i> Security</div>
+        <ul class="bullets">
+          <li>Mark passwords and keys <code>sensitive = true</code> in variables and outputs</li>
+          <li>Use <code>TF_VAR_</code> env vars or secrets managers — never commit <code>.tfvars</code> with secrets</li>
+          <li>Enable state encryption at rest (S3 KMS, GCS CMEK)</li>
+          <li>Use IAM roles and least-privilege for CI/CD pipelines — no long-lived access keys</li>
+          <li>Add <code>.tfstate*</code> and secret <code>*.tfvars</code> to <code>.gitignore</code> (non-secret tfvars can be committed)</li>
+          <li>Enable <code>use_lockfile = true</code> on S3 backends for concurrent runs</li>
+          <li>Run <strong>tfsec</strong> or <strong>Checkov</strong> in CI for security scanning</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-git-branch" aria-hidden="true"></i> Structure &amp; Collaboration</div>
+        <ul class="bullets">
+          <li>Use <strong>remote state</strong> with <code>use_lockfile</code> (or equivalent) from day one</li>
+          <li>Pin all provider and module versions; use <code>dependabot</code> or Renovate to bump them</li>
+          <li>Prefer <code>for_each</code> over <code>count</code> for resources that may be reordered</li>
+          <li>Keep root modules small — delegate logic to child modules</li>
+          <li>Run <code>terraform fmt -recursive</code> as a pre-commit hook</li>
+          <li>Always use <code>-out=tfplan</code> + <code>apply tfplan</code> in CI — never <code>apply -auto-approve</code> blind</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cards-2" style="margin-top:10px">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-package" aria-hidden="true"></i> Module design</div>
+        <ul class="bullets">
+          <li>One resource type per module is too granular — group logically (e.g. "vpc", "eks-cluster")</li>
+          <li>Expose only what callers need — keep outputs minimal and documented</li>
+          <li>Include <code>versions.tf</code> with <code>required_providers</code> in every module</li>
+          <li>Avoid hard-coding resource names; accept them as variables or derive them with locals</li>
+          <li>Use <code>moved</code> blocks (1.1+) when renaming resources to avoid destroy/recreate</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-adjustments" aria-hidden="true"></i> CI/CD patterns</div>
+        <pre><span class="cmt"># Typical GitHub Actions pipeline</span>
+jobs:
+  terraform:
+    steps:
+      - terraform init
+      - terraform fmt -check        <span class="cmt"># fail on format</span>
+      - terraform validate
+      - terraform test              <span class="cmt"># module tests</span>
+      - tfsec .                     <span class="cmt"># security scan</span>
+      - terraform plan -out=tfplan  <span class="cmt"># PR review</span>
+      - terraform apply tfplan      <span class="cmt"># on merge only</span></pre>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:10px">
+      <div class="card-title"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Common pitfalls to avoid</div>
+      <div class="cards-2" style="margin:0">
+        <ul class="bullets">
+          <li>Running <code>terraform apply</code> without reviewing a <code>plan</code> first</li>
+          <li>Using <code>count</code> for resources whose indices may shift (causes destroy/recreate)</li>
+          <li>Storing state in version control — even as a backup</li>
+          <li>Ignoring provider version upgrades until they accumulate large breaking changes</li>
+        </ul>
+        <ul class="bullets">
+          <li>Using a single workspace for all environments — separate state files are safer</li>
+          <li>Using <code>terraform refresh</code> instead of <code>apply -refresh-only</code> in production</li>
+          <li>Putting <code>var</code> or <code>local</code> references inside backend blocks</li>
+          <li>Mixing <code>count</code> and <code>for_each</code> on the same resource type (confusing indices)</li>
+          <li>Hardcoding region/account IDs — parameterise or derive from data sources</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Terraform Cheat Sheet · HCL 2 · Terraform 1.15+ ·
+    <a href="https://developer.hashicorp.com/terraform">HashiCorp Docs</a> ·
+    <a href="https://registry.terraform.io">Registry</a>
+  </div>
+
+</div>
+  </div>
+</div>
+</body>
+</html>
