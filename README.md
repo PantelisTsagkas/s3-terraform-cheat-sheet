@@ -2,6 +2,10 @@
 
 Host [`terraform_cheat_sheet.html`](terraform_cheat_sheet.html) on AWS using Infrastructure as Code. The bucket stays **private**; visitors reach the file only through **CloudFront** (HTTPS).
 
+![Terraform cheat sheet — live preview](assets/cheat-sheet-preview.png)
+
+*Live cheat sheet served over HTTPS via CloudFront (dark theme, mobile-friendly).*
+
 ## Architecture
 
 ```
